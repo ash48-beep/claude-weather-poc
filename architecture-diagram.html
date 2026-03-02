@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App – Architecture Diagram</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px;
+    }
+    .wrapper {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 48px 56px;
+      max-width: 960px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+    h1 {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #94A3B8;
+      margin-bottom: 48px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Row Layout ─────────────────────────────── */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 0;
+    }
+
+    /* ── Boxes ──────────────────────────────────── */
+    .box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      padding: 20px 16px;
+      width: 160px;
+      min-height: 110px;
+      flex-shrink: 0;
+    }
+    .box .icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+    .box .label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1E293B;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .box .sublabel {
+      font-size: 11px;
+      color: #64748B;
+      text-align: center;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .box.user      { background: #EFF6FF; border: 2px solid #BFDBFE; }
+    .box.frontend  { background: #F0FDF4; border: 2px solid #86EFAC; }
+    .box.backend   { background: #FFF7ED; border: 2px solid #FCD34D; }
+    .box.api       { background: #FDF4FF; border: 2px solid #E879F9; }
+
+    /* ── Arrows ─────────────────────────────────── */
+    .arrow-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100px;
+      flex-shrink: 0;
+      gap: 6px;
+    }
+    .arrow-label {
+      font-size: 10px;
+      color: #94A3B8;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .arrow-track {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .arrow-line {
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .arrow-line .line {
+      flex: 1;
+      height: 2px;
+    }
+    .arrow-line .head {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      flex-shrink: 0;
+    }
+    /* Right-pointing arrow */
+    .right .line { background: #1565C0; }
+    .right .head { border-left: 8px solid #1565C0; }
+    /* Left-pointing arrow */
+    .left  .line { background: #64748B; }
+    .left  .head { border-right: 8px solid #64748B; margin-right: 0; order: -1; }
+    .left  .line { order: 1; }
+
+    .req-label  { font-size: 10px; color: #1565C0; font-weight: 600; }
+    .res-label  { font-size: 10px; color: #64748B; font-weight: 600; }
+
+    /* ── Details Panel ──────────────────────────── */
+    .details {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 40px;
+      padding-top: 32px;
+      border-top: 1px dashed #E2E8F0;
+    }
+    .detail-card {
+      border-radius: 10px;
+      padding: 14px 14px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+    }
+    .detail-card .dc-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 8px;
+    }
+    .detail-card .dc-item {
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .badge.blue   { background: #DBEAFE; color: #1565C0; }
+    .badge.green  { background: #DCFCE7; color: #15803D; }
+    .badge.orange { background: #FEF3C7; color: #B45309; }
+    .badge.purple { background: #FAE8FF; color: #9333EA; }
+
+    /* ── Flow note ──────────────────────────────── */
+    .flow-note {
+      text-align: center;
+      font-size: 11px;
+      color: #94A3B8;
+      margin-top: 28px;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <h1>Weather Application – System Architecture</h1>
+  <p class="subtitle">Full-Stack Architecture · FastAPI + React + OpenWeatherMap API</p>
+
+  <!-- Main diagram row -->
+  <div class="row">
+
+    <!-- User -->
+    <div class="box user">
+      <div class="icon">🧑‍💻</div>
+      <div class="label">User</div>
+      <div class="sublabel">Web Browser</div>
+    </div>
+
+    <!-- Arrow: User ↔ Frontend -->
+    <div class="arrow-group">
+      <div class="arrow-track">
+        <div class="arrow-line right">
+          <div class="line"></div>
+          <div class="head"></div>
+        </div>
+        <div class="arrow-line left">
+          <div class="head"></div>
+          <div class="line"></div>
+        </div>
+      </div>
+      <div class="req-label">HTTP UI</div>
+    </div>
+
+    <!-- Frontend -->
+    <div class="box frontend">
+      <div class="icon">⚛️</div>
+      <div class="label">Frontend</div>
+      <div class="sublabel">React + Vite<br/>Tailwind CSS<br/>:5173</div>
+    </div>
+
+    <!-- Arrow: Frontend ↔ Backend -->
+    <div class="arrow-group">
+      <div class="arrow-track">
+        <div class="arrow-line right">
+          <div class="line"></div>
+          <div class="head"></div>
+        </div>
+        <div class="arrow-line left">
+          <div class="head"></div>
+          <div class="line"></div>
+        </div>
+      </div>
+      <div class="req-label">GET /weather</div>
+      <div class="res-label">JSON Response</div>
+    </div>
+
+    <!-- Backend -->
+    <div class="box backend">
+      <div class="icon">🐍</div>
+      <div class="label">Backend</div>
+      <div class="sublabel">FastAPI<br/>Python + Uvicorn<br/>:8000</div>
+    </div>
+
+    <!-- Arrow: Backend ↔ OWM -->
+    <div class="arrow-group">
+      <div class="arrow-track">
+        <div class="arrow-line right">
+          <div class="line"></div>
+          <div class="head"></div>
+        </div>
+        <div class="arrow-line left">
+          <div class="head"></div>
+          <div class="line"></div>
+        </div>
+      </div>
+      <div class="req-label">API Request</div>
+      <div class="res-label">Weather Data</div>
+    </div>
+
+    <!-- External API -->
+    <div class="box api">
+      <div class="icon">🌤️</div>
+      <div class="label">OpenWeatherMap</div>
+      <div class="sublabel">REST API<br/>/data/2.5/weather</div>
+    </div>
+
+  </div><!-- /.row -->
+
+  <p class="flow-note">Request flows left → right &nbsp;|&nbsp; Response flows right → left</p>
+
+  <!-- Detail cards -->
+  <div class="details">
+
+    <div class="detail-card">
+      <div class="dc-title">🧑‍💻 User / Browser</div>
+      <div class="dc-item"><span class="badge blue">Action</span> Enters city name</div>
+      <div class="dc-item"><span class="badge blue">Action</span> Triggers search</div>
+      <div class="dc-item"><span class="badge blue">Sees</span> Dynamic themed UI</div>
+      <div class="dc-item"><span class="badge blue">Sees</span> Weather details</div>
+    </div>
+
+    <div class="detail-card">
+      <div class="dc-title">⚛️ Frontend</div>
+      <div class="dc-item"><span class="badge green">Tech</span> React 18 + Vite</div>
+      <div class="dc-item"><span class="badge green">Tech</span> Tailwind CSS</div>
+      <div class="dc-item"><span class="badge green">Does</span> Fetch via GET</div>
+      <div class="dc-item"><span class="badge green">Does</span> Weather UI themes</div>
+    </div>
+
+    <div class="detail-card">
+      <div class="dc-title">🐍 Backend</div>
+      <div class="dc-item"><span class="badge orange">Tech</span> FastAPI + Uvicorn</div>
+      <div class="dc-item"><span class="badge orange">Tech</span> python-dotenv</div>
+      <div class="dc-item"><span class="badge orange">Does</span> Validates input</div>
+      <div class="dc-item"><span class="badge orange">Does</span> Transforms JSON</div>
+    </div>
+
+    <div class="detail-card">
+      <div class="dc-title">🌤️ OpenWeatherMap</div>
+      <div class="dc-item"><span class="badge purple">Type</span> External REST API</div>
+      <div class="dc-item"><span class="badge purple">Auth</span> API Key (free tier)</div>
+      <div class="dc-item"><span class="badge purple">Returns</span> Temp, Humidity</div>
+      <div class="dc-item"><span class="badge purple">Returns</span> Wind, Condition</div>
+    </div>
+
+  </div><!-- /.details -->
+
+</div><!-- /.wrapper -->
+</body>
+</html>
